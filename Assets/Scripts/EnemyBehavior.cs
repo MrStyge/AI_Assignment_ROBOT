@@ -11,7 +11,7 @@ public class EnemyBehavior : MonoBehaviour
     private float AggroDistance = 3f;
     private float ChaseDistance = 10f;
 
-    private float chaseRepeathTimer; 
+    private float chaseRepeathTimer;
 
     public enum EnemyStates
     {
@@ -33,21 +33,21 @@ public class EnemyBehavior : MonoBehaviour
     {
         controller.InitializeController();
 
-        //List<Vector2Int> path = GetPath(new Vector3(14, 0, -14));
- //       List<Vector2Int> path = GetDijkstrasPath(GameManager.Instance.player.transform.position);
+        //    List<Vector2Int> path = GetBFSPath(new Vector3(14, 0, -14));
+        //       List<Vector2Int> path = GetDijkstrasPath(GameManager.Instance.player.transform.position);
 
 
 
 
-      Patrol(); 
+        Patrol();
 
 
 
-    //    if (path.Count > 0) {
-            // You add a list of vector2int (the tiles position in gridspace) as the walk buffer.
-            // The controller will walk automatically once you add a path to it's buffer.
-     //       controller.SetMoveBuffer(path);
-     //   }
+        //    if (path.Count > 0) {
+        // You add a list of vector2int (the tiles position in gridspace) as the walk buffer.
+        // The controller will walk automatically once you add a path to it's buffer.
+        //       controller.SetMoveBuffer(path);
+        //   }
     }
     private void Update()
     {
@@ -168,7 +168,7 @@ public class EnemyBehavior : MonoBehaviour
             }
 
             foreach (Vector2Int neighbor in controller.GetNeighbors(current)) { // for every neighbor with where we are standing 
-             if (!controller.CanStep(current, neighbor)) continue;
+                if (!controller.CanStep(current, neighbor)) continue;
                 if (!visited.Contains(neighbor)) { // if we haven't visisted it
                     visited.Add(neighbor); // add it to visited 
                     lastVisited[neighbor] = current; // say where we came from
@@ -204,17 +204,15 @@ public class EnemyBehavior : MonoBehaviour
 
 
         while (priorityQueue.Count > 0) {
-           
-            int index = 0; 
-            float lowestDis = distances[priorityQueue[0]]; 
 
-            for(int i = 1; i < priorityQueue.Count; i++)
-            {
-                Vector2Int thisNode = priorityQueue[i]; 
-                if(distances[thisNode] < lowestDis)
-                {
-                    lowestDis = distances[thisNode]; 
-                    index = i; 
+            int index = 0;
+            float lowestDis = distances[priorityQueue[0]];
+
+            for (int i = 1; i < priorityQueue.Count; i++) {
+                Vector2Int thisNode = priorityQueue[i];
+                if (distances[thisNode] < lowestDis) {
+                    lowestDis = distances[thisNode];
+                    index = i;
                 }
 
             }
@@ -226,7 +224,7 @@ public class EnemyBehavior : MonoBehaviour
             }
 
             foreach (Vector2Int neighbor in controller.GetNeighbors(current)) { // for every neighbor 
-                 if (!controller.CanStep(current, neighbor)) continue;
+                if (!controller.CanStep(current, neighbor)) continue;
                 float weight = Vector2Int.Distance(current, neighbor);
                 float newDistance = distances[current] + weight;
 
@@ -257,8 +255,6 @@ public class EnemyBehavior : MonoBehaviour
         Vector2Int current = start; // set current as start to keep it seperate 
 
 
-
-
         var lastVisited = new Dictionary<Vector2Int, Vector2Int>(); // A dictionary to keep track of lastvivisted 
         var distances = new Dictionary<Vector2Int, float>(); // a dictionary for all of the different distances to keep track of
 
@@ -272,18 +268,16 @@ public class EnemyBehavior : MonoBehaviour
 
         while (priorityQueue.Count > 0) {
 
-            int index = 0; 
+            int index = 0;
             float lowestFValue = distances[priorityQueue[0]] + Heuristic(priorityQueue[0], goal);
 
-            for(int i = 1; i < priorityQueue.Count; i++)
-            {
-                Vector2Int thisNode = priorityQueue[i]; 
-                float fScore = distances[thisNode] + Heuristic(thisNode, goal); 
+            for (int i = 1; i < priorityQueue.Count; i++) {
+                Vector2Int thisNode = priorityQueue[i];
+                float fScore = distances[thisNode] + Heuristic(thisNode, goal);
 
-                if(fScore < lowestFValue)
-                {
-                    lowestFValue = fScore; 
-                    index = i; 
+                if (fScore < lowestFValue) {
+                    lowestFValue = fScore;
+                    index = i;
                 }
             }
 
@@ -345,11 +339,10 @@ public class EnemyBehavior : MonoBehaviour
     {
         if (controller.moveBuffer.Count == 0) {
             Vector3 targetPos = RandomPos();
-            if(controller.IsWalkable(controller.GetPosition(targetPos)))
-            {
-            controller.SetMoveBuffer(GetAStar(targetPos));    
+            if (controller.IsWalkable(controller.GetPosition(targetPos))) {
+                controller.SetMoveBuffer(GetBFSPath(targetPos));
             }
-            
+
 
         }
 
@@ -359,16 +352,16 @@ public class EnemyBehavior : MonoBehaviour
 
     public void Chase()
     {
-       
-        if (controller.moveBuffer.Count == 0)   {
 
-            List<Vector2Int> path = GetAStar(GameManager.Instance.player.transform.position);    
+        if (controller.moveBuffer.Count == 0) {
 
-           if(path.Count > 0)
-            {
-            controller.SetMoveBuffer(path); 
+            //   List<Vector2Int> path = GetAStar(GameManager.Instance.player.transform.position);
+            List<Vector2Int> path = GetBFSPath(GameManager.Instance.player.transform.position);
+
+            if (path.Count > 0) {
+                controller.SetMoveBuffer(path);
             }
-          
+
 
         }
     }
@@ -399,24 +392,18 @@ public class EnemyBehavior : MonoBehaviour
         if (distance < AggroDistance) {
             if (currentState != EnemyStates.Attacking) {
                 Debug.Log("Attacking player!");
-                 controller.moveBuffer.Clear();
+                controller.moveBuffer.Clear();
                 currentState = EnemyStates.Attacking;
             }
         } else if (distance < ChaseDistance) {
             if (currentState != EnemyStates.Chasing) {
                 Debug.Log("Chasing the player!");
-                if(controller.moveBuffer.Count > 1)
-                {
-                    controller.moveBuffer.RemoveRange(1, controller.moveBuffer.Count - 1); 
+                if (controller.moveBuffer.Count > 1) {
+                    controller.moveBuffer.RemoveRange(1, controller.moveBuffer.Count - 1);
                 }
                 currentState = EnemyStates.Chasing;
             }
-        }
-
-           
-
-
-          else {
+        } else {
             currentState = EnemyStates.Patrolling;
         }
     }
